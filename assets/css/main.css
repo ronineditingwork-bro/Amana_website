@@ -1959,3 +1959,144 @@ a:hover .route__draw { transform: scale(1.02); }
 /* четыре направления встают парами — иначе четвёртое висит одно во втором ряду */
 .routes--pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 700px) { .routes--pairs { grid-template-columns: minmax(0, 1fr); } }
+
+/* ==========================================================================
+   НОВЫЙ ГОД
+   Праздник в этой палитре — не мишура, а латунь и снег: латунный акцент
+   уже есть на кадре героя (фасады кухни) и в «Тайной комнате», а снег даёт
+   настроение, не трогая ни одного цвета макета. Всё это появляется и
+   исчезает само — разметку даёт сборка в окне дат (NEWYEAR в
+   tools/build_pages.py), вне окна её просто нет.
+   ========================================================================== */
+
+.ny {
+  --ny-brass: #a8884f;
+  background: var(--bone);
+  border-block: 1px solid var(--line-soft);
+}
+
+.ny__inner {
+  display: flex; align-items: baseline; flex-wrap: wrap;
+  gap: 0.75rem clamp(1.25rem, 3vw, 2.75rem);
+  padding-block: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.ny__when { flex: none; display: inline-flex; align-items: center; gap: 0.55rem; }
+
+.ny__flake {
+  width: 1.1em; height: 1.1em; flex: none;
+  color: var(--ny-brass);
+  animation: ny-spin 48s linear infinite;
+}
+
+@keyframes ny-spin { to { transform: rotate(360deg); } }
+
+/* Часы: цифры набраны тем же дисплейным шрифтом, что и заголовки, и
+   табличными цифрами — иначе секунды дёргали бы строку на каждом тике. */
+.ny__clock {
+  display: flex; align-items: baseline; flex-wrap: wrap;
+  gap: 0.4rem clamp(0.9rem, 2vw, 1.6rem);
+  margin-right: auto;
+}
+
+.ny__cell { display: inline-flex; align-items: baseline; gap: 0.4rem; position: relative; }
+
+.ny__cell + .ny__cell::before {
+  content: ""; position: absolute;
+  left: clamp(-0.45rem, -1vw, -0.8rem); top: 0.1em; bottom: 0.15em;
+  width: 1px; background: var(--ny-brass); opacity: 0.45;
+}
+
+.ny__cell b {
+  font-family: var(--font-display); font-weight: 300;
+  font-size: clamp(1.5rem, 3.4vw, 2.25rem);
+  line-height: 1; font-variant-numeric: tabular-nums;
+}
+
+.ny__cell i {
+  font-style: normal; font-size: 0.6875rem;
+  letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted);
+}
+
+.ny__clock--done {
+  font-family: var(--font-display); font-weight: 300;
+  font-size: clamp(1.5rem, 3.4vw, 2.25rem); line-height: 1;
+}
+
+.ny__note {
+  flex: none; font-size: 0.6875rem; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--muted);
+}
+
+.ny__cta { flex: none; }
+
+@media (max-width: 720px) {
+  .ny__inner { align-items: flex-start; }
+  .ny__clock { width: 100%; margin-right: 0; }
+  .ny__cta { margin-top: 0.25rem; }
+}
+
+/* ------------------------------------------------------------------- снег */
+/* Три слоя разной крупности и скорости — так читается глубина. Каждый слой
+   на тайл выше кадра и сдвигается ровно на тайл: рисунок периодичен, и
+   место стыка не видно. Двигаем transform, а не фон: это задача видеокарты,
+   а не перерисовки.
+   Книзу снег уходит в прозрачность: там светлая подложка под заголовком,
+   и белые точки на ней читались бы пылью, а не снегом. */
+.snow {
+  position: absolute; inset: 0; z-index: -1;
+  overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 40%, transparent 76%);
+          mask-image: linear-gradient(to bottom, #000 0%, #000 40%, transparent 76%);
+}
+
+.snow i {
+  position: absolute; left: 0; right: 0;
+  top: calc(var(--tile) * -1); height: calc(100% + var(--tile));
+  background-size: var(--tile) var(--tile);
+  animation: ny-fall var(--dur) linear infinite;
+  will-change: transform;
+}
+
+.snow i:nth-child(1) {
+  --tile: 240px; --dur: 16s; opacity: 0.7;
+  background-image:
+    radial-gradient(circle 2.6px at 18% 12%, #fff 98%, transparent),
+    radial-gradient(circle 2px   at 63% 31%, #fff 98%, transparent),
+    radial-gradient(circle 2.4px at 86% 58%, #fff 98%, transparent),
+    radial-gradient(circle 1.8px at 37% 74%, #fff 98%, transparent),
+    radial-gradient(circle 2.2px at 7% 88%,  #fff 98%, transparent),
+    radial-gradient(circle 1.9px at 48% 52%, #fff 98%, transparent);
+}
+
+.snow i:nth-child(2) {
+  --tile: 170px; --dur: 25s; opacity: 0.52;
+  background-image:
+    radial-gradient(circle 1.8px at 8% 22%,  #fff 98%, transparent),
+    radial-gradient(circle 1.4px at 44% 9%,  #fff 98%, transparent),
+    radial-gradient(circle 1.7px at 72% 44%, #fff 98%, transparent),
+    radial-gradient(circle 1.3px at 26% 61%, #fff 98%, transparent),
+    radial-gradient(circle 1.6px at 91% 80%, #fff 98%, transparent),
+    radial-gradient(circle 1.2px at 58% 93%, #fff 98%, transparent),
+    radial-gradient(circle 1.5px at 15% 47%, #fff 98%, transparent);
+}
+
+.snow i:nth-child(3) {
+  --tile: 120px; --dur: 36s; opacity: 0.38;
+  background-image:
+    radial-gradient(circle 1.2px at 12% 40%, #fff 98%, transparent),
+    radial-gradient(circle 1px   at 53% 17%, #fff 98%, transparent),
+    radial-gradient(circle 1.1px at 80% 66%, #fff 98%, transparent),
+    radial-gradient(circle 0.9px at 33% 85%, #fff 98%, transparent),
+    radial-gradient(circle 1.1px at 67% 92%, #fff 98%, transparent),
+    radial-gradient(circle 0.9px at 95% 28%, #fff 98%, transparent);
+}
+
+@keyframes ny-fall { to { transform: translate3d(0, var(--tile), 0); } }
+
+/* Снег и вращение снежинки — украшение. Кому движение мешает, тому
+   остаётся сама полоса с отсчётом: смысл в ней, а не в анимации. */
+@media (prefers-reduced-motion: reduce) {
+  .snow { display: none; }
+  .ny__flake { animation: none; }
+}

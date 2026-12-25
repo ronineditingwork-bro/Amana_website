@@ -683,6 +683,93 @@
     });
   }
 
+  /* ------------------------------------------------------------- Новый год */
+  /* Полосу рисует сборка, здесь только живые цифры и снег. Праздник прошёл —
+     скрипт молча ничего не делает: season кладёт в настройки та же сборка,
+     и вне окна дат его там просто нет. */
+
+  function ruWord(n, one, few, many) {
+    var n10 = n % 10, n100 = n % 100;
+    if (n10 === 1 && n100 !== 11) return one;
+    if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return few;
+    return many;
+  }
+
+  function snowfall() {
+    var hero = document.querySelector(".hero");
+    if (!hero || reduced || hero.querySelector(".snow")) return;
+    var snow = document.createElement("div");
+    snow.className = "snow";
+    snow.setAttribute("aria-hidden", "true");
+    snow.innerHTML = "<i></i><i></i><i></i>";
+    hero.appendChild(snow);
+  }
+
+  function countdown(season) {
+    var box = document.querySelector("[data-ny-clock]");
+    var target = Date.parse(season.target);
+    if (!box || !target || box.classList.contains("ny__clock--done")) return;
+
+    var keys = ["d", "h", "m", "s"];
+    var words = {
+      d: ["день", "дня", "дней"],
+      h: ["час", "часа", "часов"],
+      m: ["минута", "минуты", "минут"],
+      s: ["секунда", "секунды", "секунд"]
+    };
+    var cell = {};
+    keys.forEach(function (k) {
+      cell[k] = {
+        n: box.querySelector('[data-ny="' + k + '"]'),
+        w: box.querySelector('[data-ny-word="' + k + '"]')
+      };
+    });
+
+    // часы, минуты и секунды сборка отдаёт закрытыми: без скрипта они
+    // показывали бы нули, а это неправда. Скрипт есть — открываем
+    Array.prototype.forEach.call(box.querySelectorAll(".ny__cell[hidden]"),
+      function (el) { el.hidden = false; });
+
+    var timer = 0;
+
+    function done() {
+      if (timer) clearInterval(timer);
+      box.textContent = "С Новым годом!";
+      box.className = "ny__clock ny__clock--done";
+      var note = document.querySelector(".ny__note");
+      if (note) note.textContent = "Пусть " + season.year + "-й будет красивым";
+    }
+
+    function tick() {
+      var left = Math.floor((target - Date.now()) / 1000);
+      if (left <= 0) { done(); return; }
+      var left_of = {
+        d: Math.floor(left / 86400),
+        h: Math.floor(left / 3600) % 24,
+        m: Math.floor(left / 60) % 60,
+        s: left % 60
+      };
+      keys.forEach(function (k) {
+        var v = left_of[k], c = cell[k];
+        if (!c.n) return;
+        if (c.n.textContent !== String(v)) c.n.textContent = v;
+        if (!c.w) return;
+        var w = ruWord(v, words[k][0], words[k][1], words[k][2]);
+        if (c.w.textContent !== w) c.w.textContent = w;
+      });
+    }
+
+    tick();
+    timer = setInterval(tick, 1000);
+  }
+
+  function setupSeason() {
+    var season = (window.AMANA_CONFIG || {}).season;
+    if (!season || season.name !== "newyear") return;
+    snowfall();
+    countdown(season);
+  }
+
   /* ------------------------------------------------------------------ boot */
   function init() {
     setupSplits();
@@ -697,6 +784,7 @@
     setupSwatches();
     setupForm();
     setupCalc();
+    setupSeason();
   }
 
   if (document.readyState === "loading") {
